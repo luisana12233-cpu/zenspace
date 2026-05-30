@@ -1,0 +1,117 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&family=Playfair+Display:wght@400;700&display=swap');
+
+:root {
+    --bg-main: #F5F5DC;
+    --bg-secondary: #F2EBD9;
+    --text-dark: #3E3A37;
+    --gold-primary: #D4AF37;
+    --gold-dark: #AA7C11;
+    --white: #FFFFFF;
+    --shadow-soft: 0 10px 30px rgba(62, 58, 55, 0.1);
+    --font-title: 'Playfair Display', serif;
+    --font-body: 'Montserrat', sans-serif;
+    --font-display: 'Cinzel', serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-dark);
+    font-family: var(--font-body);
+    line-height: 1.6;
+}
+
+/* Tipografía */
+h1, h2, h3 { font-family: var(--font-title); color: var(--text-dark); }
+.display-text { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 2px; }
+
+/* Bloqueo */
+#lock-screen {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: var(--bg-main); display: flex; flex-direction: column;
+    justify-content: center; align-items: center; z-index: 9999; transition: opacity 0.8s ease;
+}
+.lock-content { text-align: center; }
+.hidden { opacity: 0 !important; pointer-events: none; }
+
+/* Modal Salida */
+#exit-modal {
+    display: none; position: fixed; top: 20%; left: 50%; transform: translateX(-50%);
+    background: var(--bg-secondary); border: 2px solid var(--gold-primary);
+    padding: 30px; z-index: 10000; box-shadow: 0 20px 50px rgba(0,0,0,0.2); width: 90%; max-width: 400px;
+}
+
+/* Botones */
+.btn-gold {
+    background: linear-gradient(135deg, var(--gold-primary), var(--gold-dark));
+    color: var(--white); border: none; padding: 15px 30px; border-radius: 2px;
+    cursor: pointer; font-family: var(--font-display); font-size: 1rem; transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4); text-decoration: none; display: inline-block;
+}
+.btn-gold:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(212, 175, 55, 0.6); }
+
+/* Nav Cards */
+.nav-card {
+    background: var(--white); border: 1px solid rgba(212, 175, 55, 0.2);
+    padding: 2rem; text-align: center; transition: all 0.3s ease; cursor: pointer;
+    box-shadow: var(--shadow-soft);
+}
+.nav-card:hover { border-color: var(--gold-primary); transform: translateY(-5px); }
+
+/* Estructura */
+.container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 0; border-bottom: 1px solid rgba(62, 58, 55, 0.1); margin-bottom: 40px;
+}
+.user-info { display: flex; align-items: center; gap: 15px; font-weight: 600; }
+.coin-badge { color: var(--gold-dark); font-weight: 700; font-size: 1.2rem; display: flex; align-items: center; gap: 5px; }
+
+/* Grids */
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+
+/* Formularios */
+input, textarea, select {
+    padding: 12px; border: 1px solid #ccc; border-radius: 4px;
+    font-family: var(--font-body); font-size: 1rem; width: 100%;
+}
+input:focus, textarea:focus { outline: 2px solid var(--gold-primary); }
+
+/* Notas Estudio */
+.note-card {
+    background: #FFFDE7; padding: 20px; box-shadow: 2px 2px 10px rgba(0,0,0,0.1);
+    position: relative;
+}
+.note-delete { position: absolute; top: 5px; right: 10px; cursor: pointer; color: #AA7C11; font-weight: bold; }
+
+/* Mascota */
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+.pet-body { animation: breathe 3s infinite ease-in-out; transform-origin: bottom center; }
+
+/* Barras Stats */
+.stat-bar { height: 20px; background: #F2EBD9; border-radius: 10px; overflow: hidden; margin: 10px 0; }
+.stat-fill { height: 100%; background: linear-gradient(90deg, var(--gold-dark), var(--gold-primary)); transition: width 0.5s; }
+
+/* Juegos */
+.game-card { background: var(--white); padding: 20px; border: 1px solid #eee; position: relative; }
+.game-lock {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(245, 245, 220, 0.95); display: flex;
+    flex-direction: column; justify-content: center; align-items: center;
+}
+
+/* Viajes */
+.side-panel {
+    position: fixed; right: -400px; top: 0; width: 350px; height: 100%;
+    background: var(--white); border-left: 3px solid var(--gold-primary);
+    padding: 30px; overflow-y: auto; transition: right 0.4s ease; z-index: 100;
+}
+.side-panel.open { right: 0; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    header { flex-direction: column; gap: 20px; text-align: center; }
+}

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zen Suite - Tu Espacio de Paz</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Pantalla de Bloqueo -->
+    <div id="lock-screen">
+        <div class="lock-content">
+            <div class="logo-icon">
+                <svg width="100" height="100" viewBox="0 0 100 100" fill="none">
+                    <circle cx="50" cy="50" r="45" stroke="#D4AF37" stroke-width="2"/>
+                    <path d="M50 20C50 20 30 35 30 55C30 70 38 80 50 80C62 80 70 70 70 55C70 35 50 20 50 20Z" fill="#D4AF37"/>
+                </svg>
+            </div>
+            <h1 class="display-text" style="margin-top: 20px;">ZEN SUITE</h1>
+            <p style="margin-top: 10px; color: #AA7C11;">Descompresión Mental</p>
+            <button id="btn-continue" class="btn-gold" style="margin-top: 40px;">Continuar</button>
+        </div>
+    </div>
+
+    <!-- Modal de Salida -->
+    <div id="exit-modal">
+        <h3 class="display-text">Antes de irte...</h3>
+        <p style="margin: 20px 0;">Recuerda lo que construiste aquí.</p>
+        <div id="exit-summary" style="text-align: left; background: #fff; padding: 15px; border: 1px solid #D4AF37; margin-bottom: 20px;"></div>
+        <button onclick="closeExitModal()" class="btn-gold">Quedarme</button>
+    </div>
+
+    <!-- Menú Principal -->
+    <div class="container">
+        <header>
+            <div class="user-info">
+                <div id="header-avatar" style="width: 40px; height: 40px; background: #F5F5DC; border: 2px solid #D4AF37; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px;">🦊</div>
+                <span id="header-user" style="cursor:pointer;" onclick="location.href='perfil.html'">Viajero</span>
+            </div>
+            <div class="coin-badge">
+                <span>🪙</span>
+                <span id="header-coins">0</span>
+            </div>
+        </header>
+
+        <div style="text-align: center; padding: 20px; background: linear-gradient(135deg, #F5F5DC, #F2EBD9); margin-bottom: 40px; border: 1px solid #D4AF37;">
+            <h1 class="display-text" style="color: #AA7C11;">Bienvenido a Zen Suite</h1>
+            <p style="margin-top: 10px;">Tu espacio de paz, aprendizaje y diversión</p>
+        </div>
+
+        <nav class="grid-2">
+            <div class="nav-card" onclick="location.href='juegos.html'" style="min-height: 200px;">
+                <div style="font-size: 50px;">🎮</div>
+                <h2 style="margin-top: 15px; color: #AA7C11;">Juegos</h2>
+                <p>10 juegos para entrenar tu mente</p>
+            </div>
+            <div class="nav-card" onclick="location.href='viajes.html'" style="min-height: 200px;">
+                <div style="font-size: 50px;">🗺️</div>
+                <h2 style="margin-top: 15px; color: #AA7C11;">Viajes</h2>
+                <p>Explora los departamentos del Perú</p>
+            </div>
+            <div class="nav-card" onclick="location.href='estudio.html'" style="min-height: 200px;">
+                <div style="font-size: 50px;">📝</div>
+                <h2 style="margin-top: 15px; color: #AA7C11;">Estudio</h2>
+                <p>Pizarra y autoevaluación</p>
+            </div>
+            <div class="nav-card" onclick="location.href='mascota.html'" style="min-height: 200px;">
+                <div style="font-size: 50px;">🦊</div>
+                <h2 style="margin-top: 15px; color: #AA7C11;">Mascota</h2>
+                <p>Tu compañero Zen</p>
+            </div>
+        </nav>
+
+        <div style="background: #fff; padding: 20px; margin-top: 40px; border: 1px solid #D4AF37;">
+            <h3 style="color: #AA7C11; margin-bottom: 15px;">⚡ Acceso Rápido</h3>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button onclick="location.href='viajes.html'" class="btn-gold">👤 Mi Perfil</button>
+                <button onclick="location.href='juegos.html'" class="btn-gold">🎮 Jugar</button>
+                <button onclick="location.href='mascota.html'" class="btn-gold">🦊 Ver Mascota</button>
+                <button onclick="location.href='estudio.html'" class="btn-gold">📝 Estudiar</button>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-around; background: #F2EBD9; padding: 20px; margin-top: 40px; border-radius: 10px;">
+            <div style="text-align: center;">
+                <div style="font-size: 24px;">🪙</div>
+                <div id="stat-coins" style="font-weight: bold; color: #AA7C11;">0</div>
+                <div style="font-size: 0.8rem;">Monedas</div>
+            </div>
+            <div style="text-align: center;">
+                <div style="font-size: 24px;">🎮</div>
+                <div id="stat-games" style="font-weight: bold; color: #AA7C11;">0</div>
+                <div style="font-size: 0.8rem;">Juegos</div>
+            </div>
+            <div style="text-align: center;">
+                <div style="font-size: 24px;">🦊</div>
+                <div id="stat-pet" style="font-weight: bold; color: #AA7C11;">100%</div>
+                <div style="font-size: 0.8rem;">Estado</div>
+            </div>
+        </div>
+
+        <footer style="margin-top: 60px; text-align: center; border-top: 1px solid #ccc; padding-top: 20px;">
+            <p style="color: #888; font-size: 0.9rem;">© 2024 Zen Suite</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const appState = JSON.parse(localStorage.getItem('zenAppState')) || { 
+            coins: 100, username: 'Viajero', avatar: '🦊', 
+            unlockedGames: [1, 2, 3], pet: { hunger: 100, energy: 100, fun: 100 } 
+        };
+
+        document.getElementById('header-coins').innerText = appState.coins;
+        document.getElementById('header-user').innerText = appState.username;
+        document.getElementById('header-avatar').innerText = appState.avatar;
+        document.getElementById('stat-coins').innerText = appState.coins;
+        document.getElementById('stat-games').innerText = appState.unlockedGames ? appState.unlockedGames.length : 0;
+        
+        const avgPet = appState.pet ? Math.round((appState.pet.hunger + appState.pet.energy + appState.pet.fun) / 3) : 100;
+        document.getElementById('stat-pet').innerText = avgPet + '%';
+    </script>
+</body>
+</html>

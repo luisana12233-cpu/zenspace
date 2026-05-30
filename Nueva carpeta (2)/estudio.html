@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudio - Zen Suite</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        .notes-grid { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 20px; }
+        .note { 
+            width: 200px; min-height: 150px; background: #FFFDE7; 
+            padding: 20px; box-shadow: 3px 3px 10px rgba(0,0,0,0.1);
+            position: relative; font-family: 'Montserrat', sans-serif;
+            transform: rotate(-1deg); transition: transform 0.2s;
+        }
+        .note:hover { transform: rotate(0deg) scale(1.02); transform-origin: center; }
+        .note textarea { 
+            width: 100%; height: 100px; background: transparent; 
+            border: none; resize: none; font-family: inherit;
+        }
+        .note-delete { 
+            position: absolute; top: 5px; right: 10px; 
+            cursor: pointer; color: #AA7C11; font-weight: bold;
+        }
+        .ai-box { 
+            background: #F2EBD9; border: 2px solid #D4AF37; 
+            padding: 20px; margin-top: 20px; display: none;
+        }
+        .tool-bar { 
+            display: flex; gap: 10px; flex-wrap: wrap; 
+            background: #fff; padding: 15px; border: 1px solid #eee;
+        }
+        .timer-display { 
+            font-family: 'Cinzel', serif; font-size: 2rem; 
+            color: #AA7C11; text-align: center; margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="user-info">
+                <span onclick="location.href='index.html'" style="cursor:pointer; color:#AA7C11;">← Menú</span>
+                <span>Estudio</span>
+            </div>
+            <div class="coin-badge">🪙 <span id="header-coins">0</span></div>
+        </header>
+
+        <!-- Herramientas: Notas + IA + Cronómetro + Alarma -->
+        <div class="tool-bar">
+            <button onclick="addNote()" class="btn-gold">📝 Nueva Nota</button>
+            <button onclick="toggleTools()" class="btn-gold">⏱️ Herramientas</button>
+        </div>
+
+        <!-- Sección de Herramientas (Cronómetro y Alarma) -->
+        <div id="tools-section" style="display:none; background: #fff; padding: 20px; margin-top: 20px; border: 2px solid #D4AF37;">
+            <h3 style="color:#AA7C11;">⏱️ Cronómetro</h3>
+            <div class="timer-display" id="crono">00:00</div>
+            <div style="display:flex; gap:10px; justify-content:center;">
+                <button onclick="startCrono()" class="btn-gold">Iniciar</button>
+                <button onclick="stopCrono()" class="btn-gold">Parar</button>
+                <button onclick="resetCrono()" class="btn-gold">Reset</button>
+            </div>
+            
+            <h3 style="color:#AA7C11; margin-top:30px;">🔔 Alarma</h3>
+            <input type="time" id="alarm-time" style="width:auto; padding:10px;">
+            <button onclick="setAlarm()" class="btn-gold">Programar Alarma</button>
+            <p id="alarm-msg" style="margin-top:10px; color:#AA7C11;"></p>
+        </div>
+
+        <!-- Pizarra de Notas -->
+        <div id="notes-container" class="notes-grid">
+            <!-- Las notas se generan aquí -->
+        </div>
+
+        <!-- Asistente IA -->
+        <div style="margin-top: 60px;">
+            <h2 style="color:#AA7C11;">🤖 Asistente de Autoevaluación</h2>
+            <p style="font-size:0.9rem; color:#666; margin-bottom:15px;">Pega tus apuntes y genera preguntas de repaso.</p>
+            
+            <textarea id="study-text" rows="5" placeholder="Escribe o pega tus apuntes aquí..."></textarea>
+            <button onclick="generateQuiz()" class="btn-gold" style="margin-top:15px;">Generar Autoevaluación</button>
+            
+            <div id="ai-output" class="ai-box">
+                <h3>📋 Preguntas de Repaso</h3>
+                <div id="quiz-questions" style="margin-top:15px; padding-left:20px;"></div>
+                <div style="margin-top:20px; padding:15px; background:#fff; border-left:4px solid #AA7C11;">
+                    <h3>💡 Consejo de Memorización</h3>
+                    <p id="ai-tip"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const appState = JSON.parse(localStorage.getItem('zenAppState')) || { coins: 100 };
+        document.getElementById('header-coins').innerText = appState.coins;
+
+        // === NOTAS ===
+        let notes = JSON.parse(localStorage.getItem('zenNotes')) || [];
+
+        function renderNotes() {
+            const container = document.getElementById('notes-container');
+            container.innerHTML = '';
+            notes.forEach((note, i) => {
+                container.innerHTML += `
+                    <div class="note">
+                        <span class="note-delete" onclick="deleteNote(${i})">×</span>
+                        <textarea onchange="saveNote(${i}, this.value)">${note}</textarea>
+                    </div>
+                `;
+            });
+        }
+
+        function addNote() {
+            notes.push('');
+            localStorage.setItem('zenNotes', JSON.stringify(notes));
+            renderNotes();
+        }
+
+        function saveNote(index, text) {
+            notes[index] = text;
+            localStorage.setItem('zenNotes', JSON.stringify(notes));
+        }
+
+        function deleteNote(index) {
+            notes.splice(index, 1);
+            localStorage.setItem('zenNotes', JSON.stringify(notes));
+            renderNotes();
+        }
+
+        renderNotes();
+
+        // === HERRAMIENTAS ===
+        function toggleTools() {
+            const sec = document.getElementById('tools-section');
+            sec.style.display = sec.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // === CRONÓMETRO ===
+        let cronoInterval;
+        let cronoSeconds = 0;
+
+        function startCrono() {
+            cronoInterval = setInterval(() => {
+                cronoSeconds++;
+                const m = Math.floor(cronoSeconds/60).toString().padStart(2,'0');
+                const s = (cronoSeconds%60).toString().padStart(2,'0');
+                document.getElementById('crono').innerText = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function stopCrono() { clearInterval(cronoInterval); }
+        function resetCrono() { stopCrono(); cronoSeconds = 0; document.getElementById('crono').innerText = '00:00'; }
+
+        // === ALARMA ===
+        function setAlarm() {
+            const time = document.getElementById('alarm-time').value;
+            if(!time) return;
+            document.getElementById('alarm-msg').innerText = `Alarma programada para ${time}`;
+            
+            const checkAlarm = setInterval(() => {
+                const now = new Date().toTimeString().slice(0,5);
+                if(now === time) {
+                    alert('⏰ ¡Es hora de estudiar!');
+                    clearInterval(checkAlarm);
+                }
+            }, 1000);
+        }
+
+        // === IA SIMULADA ===
+        function generateQuiz() {
+            const text = document.getElementById('study-text').value.toLowerCase();
+            const output = document.getElementById('ai-output');
+            const questions = document.getElementById('quiz-questions');
+            const tip = document.getElementById('ai-tip');
+            
+            if(text.length < 20) {
+                alert('Escribe más texto para generar preguntas.');
+                return;
+            }
+
+            output.style.display = 'block';
+            const words = text.split(' ').filter(w => w.length > 4);
+            
+            // Generar preguntasfake
+            questions.innerHTML = `
+                <p>1. ¿Qué relación existe entre "${words[0] || 'este tema'}" y los conceptos estudiados?</p>
+                <p>2. Define con tus propias palabras el concepto de "${words[1] || 'principal'}"</p>
+                <p>3. ¿Cuáles son las aplicaciones prácticas de lo aprendido?</p>
+            `;
+
+            // Consejo aleatorio
+            const tips = [
+                'Repasa en voz alta los puntos clave antes de dormir.',
+                'Haz asociaciones mentales con imágenes.',
+                'Escribe un resumen en máximo 5 palabras.'
+            ];
+            tip.innerText = tips[Math.floor(Math.random() * tips.length)];
+        }
+    </script>
+</body>
+</html>

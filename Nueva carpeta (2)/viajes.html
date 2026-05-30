@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viajes - Zen Suite</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        .map-svg { width: 100%; max-width: 600px; margin: 0 auto; display: block; }
+        .dept { cursor: pointer; transition: fill 0.3s; }
+        .dept:hover { fill: #D4AF37 !important; }
+        .chat-msg { background: #F2EBD9; padding: 15px; margin: 10px 0; border-radius: 10px; border-left: 3px solid #D4AF37; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="user-info">
+                <span onclick="location.href='index.html'" style="cursor:pointer; color:#AA7C11;">← Menú</span>
+                <span>Viajes</span>
+            </div>
+            <div class="coin-badge">🪙 <span id="header-coins">0</span></div>
+        </header>
+
+        <h1 style="text-align: center; margin-bottom: 30px;">Explora el Perú</h1>
+        
+        <!-- Mapa SVG Interactivo del Perú -->
+        <svg class="map-svg" viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg">
+            <!-- Departamentos simplificados -->
+            <path class="dept" d="M50,50 L120,40 L130,100 L60,110 Z" onclick="openDept('ancash')" fill="#F5F5DC" stroke="#D4AF37"/>
+            <text x="80" y="80" font-size="8" text-anchor="middle">Áncash</text>
+            
+            <path class="dept" d="M130,40 L200,30 L220,90 L130,100 Z" onclick="openDept('lima')" fill="#F5F5DC" stroke="#D4AF37"/>
+            <text x="170" y="65" font-size="8" text-anchor="middle">Lima</text>
+            
+            <path class="dept" d="M200,30 L300,20 L320,80 L220,90 Z" onclick="openDept('ica')" fill="#F5F5DC" stroke="#D4AF37"/>
+            <text x="260" y="55" font-size="8" text-anchor="middle">Ica</text>
+            
+            <path class="dept" d="M60,110 L140,120 L150,200 L50,180 Z" onclick="openDept('la_libertad')" fill="#F5F5DC" stroke="#D4AF37"/>
+            <text x="100" y="150" font-size="8" text-anchor="middle">La Libertad</text>
+            
+            <path class="dept" d="M50,180 L150,200 L160,350 L60,320 Z" onclick="openDept('amazonas')" fill="#F5F5DC" stroke="#D4AF37"/>
+            <text x="100" y="250" font-size="8" text-anchor="middle">Amazonas</text>
+            
+            <path class="dept" d="M160,350 L250,380 L280,480 L160,450 Z" onclick="openDept('loreto')" fill="#F5F5DC" stroke="#D4AF37"/>
+            <text x="200" y="400" font-size="8" text-anchor="middle">Loreto</text>
+            
+            <path class="dept" d="M150,200 L280,220 L300,320 L160,350 Z" onclick="openDept('san_martin')" fill="#F5F5DC" stroke="#D4AF37"/>
+            <text x="210" y="270" font-size="8" text-anchor="middle">San Martín</text>
+
+            <path class="dept" d="M280,220 L360,200 L350,300 L300,320 Z" onclick="openDept('piura')" fill="#F5F5DC" stroke="#D4AF37"/>
+            <text x="320" y="260" font-size="8" text-anchor="middle">Piura</text>
+            
+            <path class="dept" d="M300,20 L380,40 L360,200 L280,220 Z" onclick="openDept('arequipa')" fill="#F5F5DC" stroke="#D4AF37"/>
+            <text x="330" y="100" font-size="8" text-anchor="middle">Arequipa</text>
+            
+            <path class="dept" d="M260,380 L350,400 L380,480 L280,480 Z" onclick="openDept('madre_dios')" fill="#F5F5DC" stroke="#D4AF37"/>
+            <text x="320" y="440" font-size="8" text-anchor="middle">Madre de Dios</text>
+        </svg>
+
+        <p style="text-align: center; color: #888; margin-top: 10px;">Haz clic en un departamento</p>
+    </div>
+
+    <!-- Panel Lateral Deslizable -->
+    <div id="side-panel" class="side-panel">
+        <span onclick="closePanel()" style="cursor:pointer; float:right; font-size:1.5rem; color:#AA7C11;">×</span>
+        <h2 id="panel-title" style="color:#AA7C11; margin-top:20px;">Departamento</h2>
+        
+        <div style="margin-top: 30px;">
+            <h3>🏨 Alojamientos</h3>
+            <ul id="panel-hotels" style="margin-top:10px; padding-left:20px;">
+                <!-- Hotels -->
+            </ul>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <h3>🍽️ Gastronomía</h3>
+            <p id="panel-food" style="font-size:0.9rem;">-</p>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <h3>📅 Mejor Época</h3>
+            <p id="panel-season" style="font-size:0.9rem;">-</p>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <h3>💬 Valoraciones</h3>
+            <div id="panel-comments">
+                <!-- Comments -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const appState = JSON.parse(localStorage.getItem('zenAppState')) || { coins: 100 };
+        document.getElementById('header-coins').innerText = appState.coins;
+
+        // === BASE DE DATOS DE DEPARTAMENTOS ===
+        const deptData = {
+            'ancash': { 
+                name: 'Áncash (Huaraz)', 
+                hotels: ['Hotel California (S/180)', 'El Tinkey Eco Lodge (S/120)', 'Andes Lodge (S/200)'], 
+                food: 'Seco de cabrito, Trucha frita, Picante de cuy',
+                season: 'Junio - Septiembre ( seca)',
+                comments: ['"Las montañas son increíbles"', '"El clima es perfecto para trekking"']
+            },
+            'lima': { 
+                name: 'Lima', 
+                hotels: ['Hotel Majestic (S/350)', 'Casa Andina Premium (S/280)', 'B&B Barranco (S/150)'], 
+                food: 'Ceviche, Ají de gallina, Lomo saltado',
+                season: 'Todo el año',
+                comments: ['"El mejor ceviche del mundo"', '"Ciudad vibrante y full de cultura"']
+            },
+            'ica': { 
+                name: 'Ica', 
+                hotels: ['Hotel Las Dunas (S/220)', 'Villa Salvattore (S/180)'], 
+                food: 'Pisco Sour, Cabrity asada, Chicha morada',
+                season: 'Marzo - Julio',
+                comments: ['"Los oasis son hermosos"', '"Perfecto para pasar el día en la bodega"']
+            },
+            'la_libertad': { 
+                name: 'La Libertad', 
+                hotels: ['HotelGranBru (S/200)', 'Casa Aranda (S/140)'], 
+                food: 'Ceviche de Trujillo, Shámbar',
+                season: 'Diciembre - Abril',
+                comments: ['"Machu Picchu es lo máximo"', '"El clima es agradable"']
+            },
+            'amazonas': { 
+                name: 'Amazonas (Chachapoyas)', 
+                hotels: ['Gocta Lodge (S/250)', 'Casa Hatun (S/120)'], 
+                food: 'Juane, Tacacho con cecina, Patarashca',
+                season: 'Mayo - Octubre',
+                comments: ['"La caída de Gocta es impresionante"', '"Selva verde exuberante"']
+            },
+            'loreto': { 
+                name: 'Loreto (Iquitos)', 
+                hotels: ['Amazon Reels (S/300)', 'Casa Longer (S/180)'], 
+                food: 'Paiche frito, Cecina de paiche, Sango de maize',
+                season: 'Mayo - Octubre',
+                comments: ['"Experiencia única en la selva"', '"Naturaleza pura"']
+            },
+            'san_martin': { 
+                name: 'San Martín (Tarapoto)', 
+                hotels: ['RPA (S/150)', 'Shanay (S/130)'], 
+                food: 'Ceviche de pintado, Lonche asado',
+                season: 'Todo el año',
+                comments: ['"Las cascadas songeniales"', '"Calidez de su gente"']
+            },
+            'piura': { 
+                name: 'Piura', 
+                hotels: ['El mamey (S/180)', 'Costa del Sol (S/160)'], 
+                food: 'Secco de librito, Suspiro de piña',
+                season: 'Diciembre - Abril',
+                comments: ['"Playas limpias y seguras"', '"Comida típica exquisita"']
+            },
+            'arequipa': { 
+                name: 'Arequipa', 
+                hotels: ['Casa de mi Abuela (S/300)', 'Katari Boutique (S/200)', 'Tierra Viva (S/180)'], 
+                food: 'Rocoto relleno, Chicha morada, Adobo arequipeño',
+                season: 'Todo el año',
+                comments: ['"La Blanca Ciudad espreciosa"', '"La gastronomía es única"']
+            },
+            'madre_dios': { 
+                name: 'Madre de Dios', 
+                hotels: ['Tucane Lodge (S/250)', 'Inkaterra (S/400)'], 
+                food: 'Paiche, Maquis, Charqui de paiche',
+                season: 'Mayo - Septiembre',
+                comments: ['"Biodiversidad increíble"', '"Avistamiento de guacamayos"']
+            }
+        };
+
+        // === FUNCIONES ===
+        function openDept(dept) {
+            const panel = document.getElementById('side-panel');
+            const data = deptData[dept];
+            
+            if (data) {
+                document.getElementById('panel-title').innerText = data.name;
+                
+                // Alojamientos
+                const hotelsList = document.getElementById('panel-hotels');
+                hotelsList.innerHTML = data.hotels.map(h => `<li>${h}</li>`).join('');
+                
+                // Gastronomía
+                document.getElementById('panel-food').innerText = data.food;
+                
+                // Época
+                document.getElementById('panel-season').innerText = data.season;
+                
+                // Comentarios
+                const commentsHtml = data.comments.map(c => 
+                    `<div class="chat-msg"><p style="font-size:0.85rem;">${c}</p></div>`
+                ).join('');
+                document.getElementById('panel-comments').innerHTML = commentsHtml;
+                
+                panel.classList.add('open');
+            }
+        }
+
+        function closePanel() {
+            document.getElementById('side-panel').classList.remove('open');
+        }
+    </script>
+</body>
+</html>

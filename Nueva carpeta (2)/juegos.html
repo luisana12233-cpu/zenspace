@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juegos - Zen Suite</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        .game-board { padding: 20px; min-height: 200px; }
+        .guess-box { font-size: 1.5rem; padding: 10px; width: 100px; text-align: center; }
+        #brick-canvas { background: #FFF; border: 2px solid #D4AF37; display: block; margin: 0 auto; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="user-info">
+                <span onclick="location.href='index.html'" style="cursor:pointer; color:#AA7C11;">← Menú</span>
+                <span>Juegos</span>
+            </div>
+            <div class="coin-badge">🪙 <span id="header-coins">0</span></div>
+        </header>
+
+        <div class="grid-2">
+            <!-- Juego 1: Adivina el Número (Desbloqueado) -->
+            <div class="game-card">
+                <h3 style="color:#AA7C11;">1. Adivina el Número</h3>
+                <div class="game-board">
+                    <p>La IA pensó un número del 1 al 100</p>
+                    <p style="font-size:0.9rem; color:#666;">Pista: Más alto o Más bajo</p>
+                    <input type="number" id="guess-input" class="guess-box" placeholder="#">
+                    <button onclick="playGuess()" class="btn-gold" style="margin-top:10px;">Adivinar</button>
+                    <p id="guess-msg" style="margin-top:15px; font-weight:bold; min-height:20px;"></p>
+                </div>
+            </div>
+
+            <!-- Juego 2: Brick Breaker (Desbloqueado) -->
+            <div class="game-card">
+                <h3 style="color:#AA7C11;">2. Brick Breaker</h3>
+                <div class="game-board">
+                    <canvas id="brick-canvas" width="280" height="180"></canvas>
+                    <button onclick="startBrick()" class="btn-gold" style="width:100%; margin-top:10px;">Iniciar Juego</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Juegos 3-10 -->
+        <h2 style="margin:40px 0 20px;">Catálogo Completo</h2>
+        <div class="grid-4">
+            <!-- 3. Burbujas Zen (Abierto) -->
+            <div class="game-card" onclick="alert('¡Click en las burbujas para reventarlas!')">
+                <h3>3. Burbujas Zen</h3>
+                <p>🫧🎯</p>
+                <p style="font-size:0.8rem; color:#666;">Desbloqueado</p>
+            </div>
+
+            <!-- 4. Arena Virtual (Abierto) -->
+            <div class="game-card" onmousemove="drawSand(event)">
+                <h3>4. Arena Virtual</h3>
+                <p>🏖️✨</p>
+                <canvas id="sand-canvas" width="250" height="150" style="border:1px dashed #ccc; cursor:crosshair;"></canvas>
+            </div>
+
+            <!-- 5. Rompecabezas (Abierto) -->
+            <div class="game-card">
+                <h3>5. Rompecabezas</h3>
+                <p>🧩🔲</p>
+                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-top:10px;">
+                    <div style="background:#D4AF37; height:30px;"></div>
+                    <div style="background:#AA7C11; height:30px;"></div>
+                    <div style="background:#D4AF37; height:30px;"></div>
+                </div>
+            </div>
+
+            <!-- 6-10 Bloqueados -->
+            <div class="game-card" style="opacity:0.7;">
+                <div class="game-lock">
+                    <h3>🔒</h3>
+                    <p>50 Monedas</p>
+                    <button onclick="buyGame(6, 50)" class="btn-gold">Desbloquear</button>
+                </div>
+                <h3>6. Simulador Crecimiento</h3>
+            </div>
+
+            <div class="game-card" style="opacity:0.7;">
+                <div class="game-lock">
+                    <h3>🔒</h3>
+                    <p>75 Monedas</p>
+                    <button onclick="buyGame(7, 75)" class="btn-gold">Desbloquear</button>
+                </div>
+                <h3>7. Laberinto Invisible</h3>
+            </div>
+
+            <div class="game-card" style="opacity:0.7;">
+                <div class="game-lock">
+                    <h3>🔒</h3>
+                    <p>100 Monedas</p>
+                    <button onclick="buyGame(8, 100)" class="btn-gold">Desbloquear</button>
+                </div>
+                <h3>8. Ondas de Agua</h3>
+            </div>
+
+            <div class="game-card" style="opacity:0.7;">
+                <div class="game-lock">
+                    <h3>🔒</h3>
+                    <p>150 Monedas</p>
+                    <button onclick="buyGame(9, 150)" class="btn-gold">Desbloquear</button>
+                </div>
+                <h3>9. Memoria Iconográfica</h3>
+            </div>
+
+            <div class="game-card" style="opacity:0.7;">
+                <div class="game-lock">
+                    <h3>🔒</h3>
+                    <p>200 Monedas</p>
+                    <button onclick="buyGame(10, 200)" class="btn-gold">Desbloquear</button>
+                </div>
+                <h3>10. Lluvia de Monedas</h3>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Cargar estado
+        const appState = JSON.parse(localStorage.getItem('zenAppState')) || { coins: 100, unlockedGames: [1,2,3] };
+        document.getElementById('header-coins').innerText = appState.coins;
+
+        // --- Lógica: Adivina el Número ---
+        let target = Math.floor(Math.random() * 100) + 1;
+        function playGuess() {
+            const input = document.getElementById('guess-input');
+            const msg = document.getElementById('guess-msg');
+            const num = parseInt(input.value);
+            if(!num) return;
+            
+            if(num === target) {
+                msg.innerText = "¡CORRECTO! +20 monedas";
+                msg.style.color = "green";
+                appState.coins += 20;
+                localStorage.setItem('zenAppState', JSON.stringify(appState));
+                document.getElementById('header-coins').innerText = appState.coins;
+                setTimeout(() => target = Math.floor(Math.random() * 100) + 1, 2000);
+            } else if(num < target) {
+                msg.innerText = "Más alto ↑";
+                msg.style.color = "#AA7C11";
+            } else {
+                msg.innerText = "Más bajo ↓";
+                msg.style.color = "#AA7C11";
+            }
+            input.value = '';
+        }
+
+        // --- Lógica: Brick Breaker Simple ---
+        const canvas = document.getElementById('brick-canvas');
+        const ctx = canvas.getContext('2d');
+        let bx=140, by=90, dx=2, dy=-2, pw=50, px=115;
+        
+        function startBrick() {
+            bx=140; by=90; dx=2; dy=-2;
+            setInterval(() => {
+                ctx.clearRect(0,0,280,180);
+                ctx.fillStyle = '#D4AF37';
+                ctx.beginPath(); ctx.arc(bx,by,8,0,Math.PI*2); ctx.fill();
+                bx+=dx; by+=dy;
+                if(bx>275||bx<5) dx=-dx;
+                if(by<5) dy=-dy;
+                if(by>175 && bx>px && bx<px+50) dy=-dy;
+                ctx.fillStyle = '#AA7C11';
+                ctx.fillRect(px,175,pw,10);
+            }, 10);
+        }
+
+        // --- Lógica: Arena Virtual ---
+        const sandCv = document.getElementById('sand-canvas');
+        const sandCtx = sandCv.getContext('2d');
+        function drawSand(e) {
+            const rect = sandCv.getBoundingClientRect();
+            sandCtx.fillStyle = '#D4AF37';
+            sandCtx.beginPath();
+            sandCtx.arc(e.clientX-rect.left, e.clientY-rect.top, 5, 0, Math.PI*2);
+            sandCtx.fill();
+        }
+    </script>
+</body>
+</html>
